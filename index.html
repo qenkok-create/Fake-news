@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le Quotidien — Article</title>
+    <style>
+        :root{
+            --ink:#111;
+            --muted:#666;
+            --line:#e6e6e6;
+            --bg:#ffffff;
+            --blue:#0a5b7a;
+            --blue2:#0b6a8d;
+            --yellow:#ffcc00;
+            --card:#f7f7f7;
+            --max:1180px;
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            color:var(--ink);
+            background:var(--bg);
+            line-height:1.5;
+        }
+        a{color:inherit; text-decoration:none}
+        .wrap{max-width:var(--max); margin:0 auto; padding:0 16px;}
+        /* Top mini bar */
+        .mini{
+            border-bottom:1px solid var(--line);
+            font-size:12px;
+            color:var(--muted);
+        }
+        .mini .wrap{
+            display:flex; align-items:center; justify-content:center;
+            position:relative;
+            padding:10px 16px;
+        }
+        .lang{
+            display:flex; gap:14px; letter-spacing:.3px;
+        }
+        .lang a{color:var(--muted)}
+        .lang a.active{color:var(--ink); font-weight:700}
+        .mini-right{
+            position:absolute; right:16px; top:50%; transform:translateY(-50%);
+            display:flex; align-items:center; gap:10px;
+        }
+        .mini-right .login{color:var(--muted); font-weight:600}
+        .mini-right .sub{
+            background:var(--yellow);
+            border:0;
+            font-weight:800;
+            padding:8px 12px;
+            border-radius:3px;
+            cursor:pointer;
+        }
+
+        /* Masthead */
+        .mast{
+            border-bottom:1px solid var(--line);
+            padding:14px 0 10px;
+        }
+        .mast .wrap{
+            display:grid;
+            grid-template-columns: 240px 1fr 240px;
+            align-items:center;
+            gap:12px;
+        }
+        .leftbox{
+            display:flex; align-items:center; gap:10px;
+            color:var(--muted); font-size:12px;
+        }
+        .paper{
+            width:54px; height:38px;
+            border:1px solid var(--line);
+            background:linear-gradient(180deg,#fff,#f2f2f2);
+            display:flex; align-items:center; justify-content:center;
+            font-weight:800; color:#333;
+        }
+        .brand{
+            text-align:center;
+            font-family: "Times New Roman", Times, serif;
+            font-weight:900;
+            letter-spacing:-.5px;
+            font-size:52px;
+            line-height:1;
+        }
+        .brand small{
+            display:block;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            font-weight:700;
+            font-size:11px;
+            letter-spacing:.6px;
+            color:var(--muted);
+            margin-top:6px;
+            text-transform:uppercase;
+        }
+        .rightbox{
+            display:flex; justify-content:flex-end; gap:10px; align-items:center;
+            color:var(--muted); font-size:12px;
+        }
+
+        /* Nav */
+        .nav{
+            border-bottom:1px solid var(--line);
+            position:sticky;
+            top:0;
+            background:#fff;
+            z-index:20;
+        }
+        .nav .wrap{
+            display:flex; align-items:center; gap:18px;
+            padding:10px 16px;
+            overflow:auto;
+            scrollbar-width:none;
+        }
+        .nav .wrap::-webkit-scrollbar{display:none}
+        .home{
+            width:28px; height:28px; border-radius:3px;
+            display:grid; place-items:center;
+            border:1px solid var(--line);
+            color:#333;
+            flex:0 0 auto;
+        }
+        .nav a.item{
+            font-size:14px;
+            color:#222;
+            padding:6px 4px;
+            border-bottom:2px solid transparent;
+            white-space:nowrap;
+        }
+        .nav a.item:hover{border-bottom-color:#ccc}
+        .nav .spacer{flex:1}
+        .search{
+            display:flex; gap:8px; align-items:center;
+            color:var(--muted);
+            font-size:14px;
+            flex:0 0 auto;
+        }
+
+        /* Blue ticker */
+        .ticker{
+            background:var(--blue);
+            color:#fff;
+            border-bottom:3px solid #0c4a62;
+        }
+        .ticker .wrap{
+            display:grid;
+            grid-template-columns: repeat(5, 1fr) 110px;
+            gap:0;
+            padding:0;
+        }
+        .tick{
+            padding:12px 14px;
+            border-right:1px solid rgba(255,255,255,.18);
+            min-height:58px;
+        }
+        .tick .time{font-size:12px; opacity:.85; margin-bottom:4px}
+        .tick .title{font-size:13px; font-weight:700; line-height:1.25}
+        .tick .alert{
+            display:inline-block;
+            background:#d83b3b;
+            padding:2px 6px;
+            border-radius:3px;
+            font-size:11px;
+            font-weight:800;
+            margin-left:6px;
+            vertical-align:1px;
+        }
+        .more{
+            display:flex; align-items:center; justify-content:center;
+            font-weight:700;
+            opacity:.95;
+        }
+        .more a{color:#fff}
+        @media (max-width: 980px){
+            .ticker .wrap{grid-template-columns: 1fr; }
+            .tick{border-right:0; border-bottom:1px solid rgba(255,255,255,.18)}
+            .more{padding:12px}
+            .mast .wrap{grid-template-columns: 1fr; text-align:center}
+            .leftbox,.rightbox{justify-content:center}
+        }
+
+        /* Main layout */
+        main{padding:18px 0 40px}
+        .grid{
+            display:grid;
+            grid-template-columns: 1.9fr 1fr;
+            gap:24px;
+            align-items:start;
+        }
+        @media (max-width: 980px){
+            .grid{grid-template-columns:1fr}
+        }
+
+        /* Article */
+        .article{
+            border-top:1px solid var(--line);
+            padding-top:14px;
+        }
+        .kicker{
+            font-size:12px;
+            color:var(--muted);
+            text-transform:uppercase;
+            letter-spacing:.6px;
+            font-weight:800;
+            margin-bottom:10px;
+        }
+        h1{
+            font-family: "Times New Roman", Times, serif;
+            font-weight:900;
+            letter-spacing:-.3px;
+            font-size:40px;
+            line-height:1.15;
+            margin:0 0 14px;
+        }
+        .subhead{
+            color:#2b2b2b;
+            font-size:16px;
+            margin:0 0 16px;
+            max-width: 72ch;
+        }
+        .media{
+            margin:16px 0 10px;
+            border:1px solid var(--line);
+            background:#fafafa;
+        }
+        .media .img{
+            height:320px;
+            background:
+                    radial-gradient(900px 320px at 15% 10%, rgba(10,91,122,.18), transparent 60%),
+                    radial-gradient(900px 320px at 85% 10%, rgba(255,204,0,.18), transparent 55%),
+                    linear-gradient(135deg, #e9eef1, #f7f7f7);
+            display:flex;
+            align-items:flex-end;
+            padding:10px 12px;
+        }
+
+        /* ✅ AJOUTÉ : pour afficher l’image réelle */
+        .article-image{
+            width:100%;
+            height:auto;
+            display:block;
+        }
+
+        .caption{
+            font-size:12px;
+            color:var(--muted);
+            background:rgba(255,255,255,.85);
+            padding:6px 8px;
+            border:1px solid var(--line);
+            border-radius:3px;
+        }
+        .body p{margin:12px 0; font-size:16px}
+        .body h2{
+            font-family: "Times New Roman", Times, serif;
+            font-size:22px;
+            margin:18px 0 8px;
+        }
+        .byline{
+            display:flex; gap:10px; flex-wrap:wrap;
+            color:var(--muted);
+            font-size:13px;
+            margin-bottom:10px;
+        }
+        .tag{
+            display:inline-block;
+            border:1px solid var(--line);
+            padding:3px 8px;
+            border-radius:999px;
+            font-size:12px;
+            color:var(--muted);
+        }
+        blockquote{
+            margin:16px 0;
+            padding:12px 14px;
+            border-left:4px solid var(--blue2);
+            background:#f3f7f9;
+            color:#1a1a1a;
+            font-style:italic;
+        }
+        .inline-box{
+            background:var(--card);
+            border:1px solid var(--line);
+            padding:12px 14px;
+            border-radius:4px;
+            margin:14px 0;
+        }
+        .inline-box strong{display:block; margin-bottom:6px}
+        .bullets{
+            margin:8px 0 0 18px;
+        }
+
+        /* Right column cards */
+        .sidecard{
+            border:1px solid var(--line);
+            background:#fff;
+            padding:14px;
+            margin-bottom:14px;
+        }
+        .sidecard .label{
+            font-size:12px;
+            text-transform:uppercase;
+            letter-spacing:.6px;
+            font-weight:900;
+            color:var(--muted);
+            margin-bottom:8px;
+        }
+        .sidecard h3{
+            font-family: "Times New Roman", Times, serif;
+            font-size:20px;
+            margin:0 0 10px;
+            line-height:1.15;
+        }
+        .sidecard p{margin:0; color:var(--muted); font-size:14px}
+        .sidecard .meta{
+            margin-top:10px;
+            font-size:12px;
+            color:var(--muted);
+        }
+        .ad{
+            height:220px;
+            border:1px solid var(--line);
+            background:linear-gradient(135deg,#f2f2f2,#fff);
+            display:grid; place-items:center;
+            color:#999; font-weight:800;
+        }
+        .list{
+            border-top:1px solid var(--line);
+            margin-top:10px;
+            padding-top:10px;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+        .list a{
+            display:block;
+            padding:10px;
+            border:1px solid var(--line);
+            background:#fafafa;
+        }
+        .list .t{font-weight:800; line-height:1.2; margin-bottom:4px}
+        .list .c{color:var(--muted); font-size:13px}
+
+        /* Footer note */
+        .note{
+            margin-top:16px;
+            font-size:12px;
+            color:var(--muted);
+            border-top:1px solid var(--line);
+            padding-top:12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Mini bar -->
+<div class="mini">
+    <div class="wrap">
+        <div class="lang">
+            <a class="active" href="#">FRANÇAIS</a>
+            <a href="#">ENGLISH</a>
+        </div>
+        <div class="mini-right">
+            <a class="login" href="#">Se connecter</a>
+            <button class="sub">S’abonner</button>
+        </div>
+    </div>
+</div>
+
+<!-- Masthead -->
+<header class="mast">
+    <div class="wrap">
+        <div class="leftbox">
+            <div class="paper">📰</div>
+            <div>
+                <div style="font-weight:800; color:#333">Consulter<br/>le journal</div>
+            </div>
+        </div>
+
+        <div class="brand">
+            Le Quotidien
+            <small>Actualités • Décryptages • Analyses</small>
+        </div>
+
+        <div class="rightbox">
+            <span>Édition du jour</span>
+            <span style="border-left:1px solid var(--line); height:18px"></span>
+            <span>Services</span>
+        </div>
+    </div>
+</header>
+
+<!-- Nav -->
+<nav class="nav">
+    <div class="wrap">
+        <a class="home" href="#" title="Accueil">⌂</a>
+        <a class="item" href="#">Actualités</a>
+        <a class="item" href="#">Économie</a>
+        <a class="item" href="#">Vidéos</a>
+        <a class="item" href="#">Débats</a>
+        <a class="item" href="#">Culture</a>
+        <a class="item" href="#">Sport</a>
+        <a class="item" href="#">Services</a>
+        <div class="spacer"></div>
+        <div class="search" title="Recherche">🔎</div>
+    </div>
+</nav>
+
+<!-- Blue ticker (top stories) -->
+<section class="ticker">
+    <div class="wrap">
+        <div class="tick">
+            <div class="time">15:15</div>
+            <div class="title">Paris sportifs : hausse des mises chez les 18–25 ans</div>
+        </div>
+        <div class="tick">
+            <div class="time">14:57 <span class="alert">Alerte</span></div>
+            <div class="title">Une nouvelle campagne vise les “parieurs occasionnels”</div>
+        </div>
+        <div class="tick">
+            <div class="time">14:22</div>
+            <div class="title">Football : explosion des paris “en direct” pendant les matchs</div>
+        </div>
+        <div class="tick">
+            <div class="time">13:50</div>
+            <div class="title">Jeux en ligne : la stratégie des bonus de bienvenue</div>
+        </div>
+        <div class="tick">
+            <div class="time">13:10</div>
+            <div class="title">Données : pourquoi le “presque gagné” fait rejouer</div>
+        </div>
+        <div class="more"><a href="#">Voir plus →</a></div>
+    </div>
+</section>
+
+<!-- Main -->
+<main>
+    <div class="wrap">
+        <div class="grid">
+
+            <!-- Article column -->
+            <article class="article">
+                <div class="kicker">PARI SPORTIF • ANALYSE</div>
+
+                <h1>Pourquoi certains parieurs gagnent plus régulièrement que la moyenne</h1>
+
+                <p class="subhead">
+                    À l’heure où les paris sportifs se banalisent, certaines données suggèrent que tous les joueurs ne sont pas égaux face au hasard.
+                    Analyse des comportements qui permettraient de limiter les pertes — et parfois de stabiliser les gains.
+                </p>
+
+                <div class="byline">
+                    <span><strong>Par</strong> Julien Morel</span>
+                    <span>•</span>
+                    <span>Publié le 14 mars 2026</span>
+                    <span>•</span>
+                    <span>6 min</span>
+                    <span class="tag">Décryptage</span>
+                </div>
+
+                <!-- ✅ MODIFIÉ : vraie image -->
+                <div class="media">
+                    <img src="images/interface-paris-sportifs.jpg"
+                         alt="Illustration des paris sportifs en ligne"
+                         class="article-image">
+                    <div class="caption">Interface de paris sportifs en ligne — image d’illustration</div>
+                </div>
+
+                <div class="body">
+                    <p>
+                        En France, les paris sportifs se sont installés dans les usages, portés par les applications mobiles et l’omniprésence des compétitions.
+                        Si la majorité des joueurs enregistrent des pertes sur le long terme, une lecture plus fine des comportements met en évidence des profils
+                        plus “réguliers” que la moyenne.
+                    </p>
+
+                    <h2>Quand le comportement compte autant que le hasard</h2>
+                    <p>
+                        Selon une analyse portant sur plusieurs milliers de paris en ligne sur douze mois, les joueurs les plus stables se distinguent moins par
+                        une “intuition” que par leur discipline. Leurs habitudes convergent :
+                    </p>
+                    <div class="inline-box">
+                        <strong>Ce qui revient le plus chez les profils “réguliers”</strong>
+                        <ul class="bullets">
+                            <li>mises constantes et plafonnées ;</li>
+                            <li>sélection limitée de compétitions ;</li>
+                            <li>refus des paris émotionnels après une perte ;</li>
+                            <li>fréquence réduite et planifiée.</li>
+                        </ul>
+                    </div>
+
+                    <blockquote>
+                        « Il ne s’agit pas de battre le hasard, mais de réduire son impact : les écarts se jouent souvent sur la discipline, pas sur la prédiction. »
+                    </blockquote>
+
+                    <h2>L’avis d’un analyste en données sportives</h2>
+                    <p>
+                        Marc Delval, analyste indépendant, insiste sur un point : les écarts observés relèvent surtout de la gestion du risque.
+                        « Les joueurs impulsifs augmentent souvent leurs mises après une perte. C’est un facteur majeur de dérive », explique-t-il.
+                    </p>
+
+                    <h2>Une rationalité à relativiser</h2>
+                    <p>
+                        Les spécialistes le rappellent : une pratique structurée ne garantit pas des gains durables. Le hasard reste central et les résultats
+                        peuvent varier fortement. Mais le discours “data” et les témoignages modérés suffisent souvent à créer une impression de maîtrise.
+                    </p>
+
+                    <h2>Conclusion : entre vigilance et illusion de contrôle</h2>
+                    <p>
+                        À l’heure où les plateformes sont accessibles en permanence, l’enjeu principal devient la capacité à encadrer ses décisions.
+                        Confondre discipline et contrôle total reste l’un des pièges les plus efficaces… et les plus invisibles.
+                    </p>
+
+                    <div class="note">
+                        <strong>Note (cadre académique)</strong> : cette page est une maquette réalisée pour un projet de communication. Les éléments (identités, “données”, citations)
+                        sont fictifs et utilisés à des fins pédagogiques.
+                    </div>
+                </div>
+            </article>
+
+            <!-- Right column -->
+            <aside>
+                <div class="sidecard">
+                    <div class="label">DÉCRYPTAGE</div>
+                    <h3>Pourquoi les bonus déclenchent le passage à l’acte</h3>
+                    <p>Un mécanisme simple : réduire la perception du risque au moment de la première mise.</p>
+                    <div class="meta">3 min de lecture</div>
+                </div>
+
+                <div class="sidecard">
+                    <div class="label">EN CHIFFRES</div>
+                    <h3>Les biais qui font parier</h3>
+                    <p>“Presque gagné”, urgence, autorité : les ressorts psychologiques les plus fréquents.</p>
+                    <div class="meta">5 min de lecture</div>
+                </div>
+
+                <div class="ad">ESPACE PUBLICITAIRE</div>
+
+                <div class="sidecard">
+                    <div class="label">À LA UNE</div>
+                    <div class="list">
+                        <a href="#">
+                            <div class="t">Paris “en direct” : la tentation de rejouer pendant le match</div>
+                            <div class="c">Sport • 4 min</div>
+                        </a>
+                        <a href="#">
+                            <div class="t">Les notifications : le petit détail qui change tout</div>
+                            <div class="c">Tech • 3 min</div>
+                        </a>
+                        <a href="#">
+                            <div class="t">Jeux d’argent : pourquoi les jeunes adultes sont ciblés</div>
+                            <div class="c">Société • 6 min</div>
+                        </a>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+</main>
+<footer class="legal-footer">
+    <div class="wrap">
+        <div class="legal-title">INFORMATIONS LÉGALES — LE QUOTIDIEN</div>
+
+        <nav class="legal-links" aria-label="Liens légaux">
+            <a href="#">Mentions légales</a>
+            <span class="sep">•</span>
+            <a href="#">Charte du Groupe</a>
+            <span class="sep">•</span>
+            <a href="#">Politique de confidentialité</a>
+            <span class="sep">•</span>
+            <a href="#">Gestion des cookies</a>
+            <span class="sep">•</span>
+            <a href="#">Conditions générales</a>
+            <span class="sep">•</span>
+            <a href="#">Aide (FAQ)</a>
+            <span class="sep">•</span>
+            <a href="#">Votre avis sur le site</a>
+        </nav>
+
+        <div class="fake-disclaimer">
+            <strong>IMPORTANT — Projet pédagogique :</strong>
+            ce site est un <strong>faux média</strong> et cet article est une <strong>fake news</strong> créée uniquement dans le cadre d’un exercice en communication.
+            Les noms, “données”, citations et éléments de mise en page sont <strong>fictifs</strong>. Aucun contenu n’a vocation à informer ou à inciter à parier.
+        </div>
+    </div>
+</footer>
+
+<style>
+    .legal-footer{
+        margin-top: 28px;
+        background:#2f343c;           /* proche du screenshot */
+        color:#fff;
+        padding: 18px 0 16px;
+    }
+    .legal-title{
+        text-align:center;
+        font-weight:900;
+        letter-spacing:.6px;
+        font-size:12px;
+        text-transform:uppercase;
+        margin-bottom: 12px;
+    }
+    .legal-links{
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        justify-content:center;
+        align-items:center;
+        font-size:13px;
+        margin-bottom: 12px;
+    }
+    .legal-links a{
+        color:#fff;
+        opacity:.95;
+        text-decoration:none;
+        padding:6px 6px;
+    }
+    .legal-links a:hover{ text-decoration:underline; }
+    .legal-links .sep{
+        opacity:.55;
+        user-select:none;
+    }
+    .fake-disclaimer{
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 10px 12px;
+        border-top: 1px solid rgba(255,255,255,.18);
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: rgba(255,255,255,.92);
+    }
+</style>
+</body>
+</html>
